@@ -19,7 +19,9 @@ import {
   Clock3,
   Compass,
   Heart,
+  Mail,
   MapPin,
+  Phone,
   Maximize2,
   Menu,
   Mountain,
@@ -324,6 +326,27 @@ function getTourVideos(tour: Tour): TourVideo[] {
   ];
 }
 
+const CONTACT_EMAIL = 'Ig.sacred.v@gmail.com';
+const BOOKING_EMAIL = 'igarthostel@gmail.com';
+const CONTACT_PHONE = '+51992009619';
+const CONTACT_PHONE_DISPLAY = '+51 992 009 619';
+
+function ContactDetails({ className }: { className: string }) {
+  return (
+    <address className={`contact-details ${className}`} aria-label="Contacto de Gabriel Salazar">
+      <span className="contact-person">Gabriel Salazar</span>
+      <a href={`mailto:${CONTACT_EMAIL}`}>
+        <Mail size={12} aria-hidden="true" />
+        {CONTACT_EMAIL}
+      </a>
+      <a href={`tel:${CONTACT_PHONE}`}>
+        <Phone size={12} aria-hidden="true" />
+        {CONTACT_PHONE_DISPLAY}
+      </a>
+    </address>
+  );
+}
+
 function Home() {
   const [activeCategory, setActiveCategory] = useState('Todos');
   const [galleryCategory, setGalleryCategory] = useState<string>('Todas');
@@ -342,6 +365,7 @@ function Home() {
   const [guestEmail, setGuestEmail] = useState('');
   const [saved, setSaved] = useState<string[]>([]);
   const [bookingDone, setBookingDone] = useState(false);
+  const [bookingMailto, setBookingMailto] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchDestination, setSearchDestination] = useState('');
   const [searched, setSearched] = useState(false);
@@ -350,6 +374,11 @@ function Home() {
     () => TOURS.find((t) => t.id === selectedTourId) || TOURS[0],
     [selectedTourId],
   );
+  const formattedBookingDate = new Date(`${date}T00:00:00`).toLocaleDateString('es-PE', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
   const selectedVideoClips = selectedVideoTour ? getTourVideos(selectedVideoTour) : [];
   const activeVideo = selectedVideoClips[selectedVideoIndex] ?? selectedVideoClips[0];
 
@@ -418,12 +447,29 @@ function Home() {
   const handleSelectTourForBooking = (tourId: string) => {
     setSelectedTourId(tourId);
     setBookingDone(false);
+    setBookingMailto('');
     document.getElementById('reservar')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleBookingSubmit = (event: React.FormEvent) => {
+  const handleBookingSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const reservationDetails = [
+      'Nueva solicitud de reserva de tour',
+      '',
+      `Tour: ${selectedTour.name}`,
+      `Fecha solicitada: ${formattedBookingDate}`,
+      `Ciclistas: ${riders}`,
+      `Nombre: ${guestName}`,
+      `Correo de contacto: ${guestEmail}`,
+      `Teléfono: ${guestPhone}`,
+    ].join('\n');
+    const mailto = `mailto:${BOOKING_EMAIL}?subject=${encodeURIComponent(
+      `Solicitud de reserva: ${selectedTour.name}`,
+    )}&body=${encodeURIComponent(reservationDetails)}`;
+
+    setBookingMailto(mailto);
     setBookingDone(true);
+    window.location.assign(mailto);
   };
 
   const resetSearch = () => {
@@ -485,7 +531,8 @@ function Home() {
       </div>
 
       {/* Header navigation */}
-      <header className="nav-wrap">
+      <header className="site-header">
+        <div className="nav-wrap">
         <a className="brand" href="#inicio" aria-label="Andes sobre ruedas, inicio">
           <span className="brand-mark">
             <Bike size={21} strokeWidth={2.1} />
@@ -533,6 +580,8 @@ function Home() {
         >
           {mobileOpen ? <X /> : <Menu />}
         </button>
+        </div>
+        <ContactDetails className="header-contact-details" />
       </header>
 
       <main>
@@ -542,10 +591,8 @@ function Home() {
             <div className="eyebrow hero-eyebrow">
               <span className="eyebrow-line" /> AVENTURA LOCAL · CUSCO, PERÚ
             </div>
-            <h1>
-              El Valle Sagrado,
-              <br />
-              <em>a tu propio ritmo.</em>
+            <h1 className="hero-title">
+              Descubre la libertad del Valle Sagrado de <em>los inkas.</em>
             </h1>
             <p className="hero-lede">
               Menos mapas. Más momentos que no salen en la guía.
@@ -646,7 +693,7 @@ function Home() {
             </span>
             <span>
               <strong>Reserva sencilla</strong>
-              <small>Pago seguro con Stripe y confirmación</small>
+              <small>Envía tus datos de reserva por correo</small>
             </span>
           </div>
         </div>
@@ -1140,13 +1187,13 @@ function Home() {
                 <em>en el camino.</em>
               </h2>
               <p>
-                Elige una ruta, cuéntanos quién viene y asegura tus plazas. Tu
-                pago se procesa de forma segura con Stripe.
+                Elige una ruta, fecha y número de ciclistas. Prepararemos tu solicitud
+                para enviarla a {BOOKING_EMAIL}; confirmaremos la disponibilidad por correo.
               </p>
 
               <div className="booking-inclusions">
                 <span>
-                  <Check size={14} /> Confirmación inmediata con itinerario
+                  <Check size={14} /> Confirmamos itinerario según disponibilidad
                 </span>
                 <span>
                   <Check size={14} /> Cancelación flexible (hasta 48h antes)
@@ -1160,73 +1207,51 @@ function Home() {
               </div>
 
               <div className="booking-smallprint">
-                <ShieldCheck size={22} />
+                <Mail size={22} />
                 <span>
-                  Pago protegido por Stripe
-                  <small>Precios en USD · Sin cargos sorpresa</small>
+                  Solicitud por correo
+                  <small>Confirmamos disponibilidad por email</small>
                 </span>
               </div>
             </div>
 
             <div className="booking-form reveal-slide-right delay-1">
-              {bookingDone ? (
-                <div className="booking-success">
+                {bookingDone ? (
+                <div className="booking-success" role="status" aria-live="polite">
                   <div className="success-mark">
-                    <Check size={26} />
+                    <Mail size={24} aria-hidden="true" />
                   </div>
-                  <span className="eyebrow">¡PLAZA CONFIRMADA!</span>
+                  <span className="eyebrow">SOLICITUD LISTA PARA ENVIAR</span>
                   <h2 style={{ fontSize: '32px' }}>
-                    Tu aventura andina
+                    Un paso más
                     <br />
-                    <em>está lista.</em>
+                    <em>y salimos.</em>
                   </h2>
                   <p>
-                    Hemos registrado tu reserva para <strong>{selectedTour.name}</strong>{' '}
-                    el día{' '}
-                    <strong>
-                      {new Date(`${date}T00:00:00`).toLocaleDateString('es-PE', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
-                    </strong>{' '}
-                    para <strong>{riders} {riders === 1 ? 'viajero' : 'viajeros'}</strong>.
+                    Preparamos un mensaje para <strong>{BOOKING_EMAIL}</strong> con los datos
+                    de tu reserva. Pulsa Enviar en tu aplicación de correo; la fecha queda
+                    pendiente de confirmación.
                   </p>
-                  <div
-                    style={{
-                      background: '#f4f2ea',
-                      padding: '16px',
-                      borderRadius: '4px',
-                      fontSize: '11px',
-                      marginBottom: '20px',
-                      textAlign: 'left',
-                    }}
-                  >
-                    <div>
-                      <strong>Referencia:</strong> ASR-
-                      {Math.random().toString(36).substring(2, 8).toUpperCase()}
-                    </div>
-                    <div>
-                      <strong>Total:</strong> ${selectedTour.priceUSD * riders} USD
-                    </div>
-                    <div>
-                      <strong>Titular:</strong> {guestName || 'Viajero'}
-                    </div>
-                    <div>
-                      <strong>Email:</strong> {guestEmail || 'tu@correo.com'}
-                    </div>
+                  <div className="booking-request-details">
+                    <div><strong>Tour:</strong> {selectedTour.name}</div>
+                    <div><strong>Fecha:</strong> {formattedBookingDate}</div>
+                    <div><strong>Ciclistas:</strong> {riders}</div>
+                    <div><strong>Nombre:</strong> {guestName}</div>
+                    <div><strong>Correo:</strong> {guestEmail}</div>
+                    <div><strong>Teléfono:</strong> {guestPhone}</div>
                   </div>
+                  <a className="button button-green booking-submit" href={bookingMailto}>
+                    Abrir correo para enviar <ArrowRight size={15} />
+                  </a>
                   <button
-                    className="button button-green"
-                    style={{ width: '100%' }}
+                    className="button button-light booking-submit"
+                    type="button"
                     onClick={() => {
                       setBookingDone(false);
-                      setGuestName('');
-                      setGuestPhone('');
-                      setGuestEmail('');
+                      setBookingMailto('');
                     }}
                   >
-                    Hacer otra reserva <ArrowRight size={15} />
+                    Editar solicitud
                   </button>
                 </div>
               ) : (
@@ -1247,7 +1272,7 @@ function Home() {
                   >
                     {TOURS.map((t) => (
                       <option key={t.id} value={t.id}>
-                        {t.name} · ${t.priceUSD} USD / persona ({t.difficulty})
+                        {t.name} · {t.difficulty}
                       </option>
                     ))}
                   </select>
@@ -1332,23 +1357,13 @@ function Home() {
                     required
                   />
 
-                  <div className="booking-total">
-                    <span>
-                      Total estimado{' '}
-                      <small>
-                        {riders} {riders === 1 ? 'persona' : 'personas'}
-                      </small>
-                    </span>
-                    <strong>${selectedTour.priceUSD * riders} USD</strong>
-                  </div>
-
                   <button className="button button-green booking-submit" type="submit">
-                    Continuar al pago seguro <ArrowRight size={15} />
+                    Enviar solicitud por correo <ArrowRight size={15} />
                   </button>
 
-                  <p className="checkout-note">
-                    <ShieldCheck size={13} /> Tus datos están protegidos. Nunca
-                    almacenamos datos de tarjeta.
+                  <p className="booking-email-note">
+                    <Mail size={13} aria-hidden="true" />
+                    Se abrirá tu correo con los datos de reserva; pulsa Enviar para completar la solicitud.
                   </p>
                 </form>
               )}
@@ -1462,7 +1477,7 @@ function Home() {
               <em>frecuentes.</em>
             </h2>
             <p>¿Algo más? Escríbenos y te ayudamos a encontrar la ruta ideal.</p>
-            <a className="text-link" href="mailto:hola@andessobreruedas.com">
+            <a className="text-link" href={`mailto:${CONTACT_EMAIL}`}>
               Hablemos <ArrowRight size={16} />
             </a>
           </div>
@@ -1481,7 +1496,7 @@ function Home() {
 
             <details>
               <summary>
-                ¿Qué incluye el precio? <span>+</span>
+                ¿Qué incluye cada tour? <span>+</span>
               </summary>
               <p>
                 Bicicleta, casco, guía local y transporte de apoyo. Cada detalle
@@ -1502,11 +1517,11 @@ function Home() {
 
             <details>
               <summary>
-                ¿A qué moneda están publicados los precios? <span>+</span>
+                ¿Cómo se confirma mi reserva? <span>+</span>
               </summary>
               <p>
-                Los precios están publicados en dólares estadounidenses (USD).
-                El pago se procesa de forma segura con Stripe.
+                Al enviar la solicitud por correo, revisamos la disponibilidad y te
+                respondemos para confirmar la fecha y los detalles del tour.
               </p>
             </details>
           </div>
@@ -1524,23 +1539,23 @@ function Home() {
 
       {/* Footer matching target page */}
       <footer className="footer site-footer">
-        <a className="brand footer-brand" href="#inicio">
-          <span className="brand-mark">
-            <Bike size={20} />
-          </span>
-          <span>
-            andes<span className="brand-light">sobre ruedas</span>
-            <i>.</i>
-          </span>
-        </a>
-        <span>Hecho con cariño en el Valle Sagrado, Perú.</span>
-        <div>
+        <div className="footer-brand-group">
+          <a className="brand footer-brand" href="#inicio">
+            <span className="brand-mark">
+              <Bike size={20} />
+            </span>
+            <span>
+              andes<span className="brand-light">sobre ruedas</span>
+              <i>.</i>
+            </span>
+          </a>
+          <span className="footer-tagline">Hecho con cariño en el Valle Sagrado, Perú.</span>
+          <ContactDetails className="footer-contact-details" />
+        </div>
+        <div className="footer-links">
           <a href="#experiencias">Experiencias</a>
           <a href="#galeria">Galería</a>
           <a href="#reservar">Reservas</a>
-          <a href="mailto:hola@andessobreruedas.com">
-            hola@andessobreruedas.com
-          </a>
           <span>© 2024 Andes sobre Ruedas</span>
         </div>
       </footer>
