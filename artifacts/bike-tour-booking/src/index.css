@@ -396,12 +396,11 @@ button { color: inherit; }
 .form-divider { background: #eeebe3; height: 1px; margin: 18px 0 4px; }
 .availability { color: #4d7757; margin: 9px 0 0; font-size: 10px; }
 .availability-full { color: #a94335; }
-.booking-total { color: #536052; border-top: 1px solid #eeebe3; justify-content: space-between; align-items: center; margin: 18px 0 14px; padding-top: 15px; font-size: 11px; display: flex; }
-.booking-total small { color: #93958b; margin-top: 3px; font-size: 9px; display: block; }
-.booking-total strong { color: var(--forest); font-family: var(--app-font-serif); font-size: 24px; font-weight: 500; }
 .booking-submit { width: 100%; margin-top: 6px; height: 46px; }
-.checkout-note { color: #849187; font-size: 9px; margin: 12px 0 0; display: flex; align-items: center; gap: 6px; }
-.checkout-note svg { width: 13px; height: 13px; color: var(--forest); flex-shrink: 0; }
+.booking-email-note { color: #849187; font-size: 9px; line-height: 1.6; margin: 12px 0 0; display: flex; align-items: flex-start; gap: 6px; }
+.booking-email-note svg { width: 13px; height: 13px; margin-top: 1px; color: var(--forest); flex-shrink: 0; }
+.booking-request-details { background: #f4f2ea; padding: 16px; border-radius: 4px; margin-bottom: 20px; text-align: left; font-size: 11px; display: grid; gap: 7px; color: #536052; }
+.booking-request-details strong { color: var(--forest); }
 
 .manifesto-image { min-height: 380px; position: relative; overflow: hidden; }
 .manifesto-image img { width: 100%; height: 100%; object-fit: cover; }
@@ -1396,3 +1395,147 @@ button { color: inherit; }
   }
 }
 
+.site-header {
+  display: block;
+}
+
+.hero .hero-title {
+  font-size: clamp(60px, 6.5vw, 82px);
+  line-height: 0.94;
+}
+
+.contact-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  color: #718078;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.contact-details a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contact-details a:hover {
+  color: var(--clay);
+}
+
+.contact-details svg {
+  flex: 0 0 auto;
+}
+
+.contact-person {
+  color: #52645a;
+  font-weight: 700;
+}
+
+.header-contact-details {
+  width: min(1240px, calc(100% - 88px));
+  margin: 0 auto 12px;
+  padding: 8px 0 0 45px;
+}
+
+.site-footer {
+  width: min(1120px, calc(100% - 88px));
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 30px;
+  padding: 24px 0;
+}
+
+.footer-brand-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.site-footer .footer-brand {
+  transform: scale(0.9);
+  transform-origin: left center;
+}
+
+.footer-tagline {
+  color: #879087;
+  font: italic 13px var(--app-font-serif);
+}
+
+.footer-contact-details {
+  gap: 6px 14px;
+  font-size: 10px;
+}
+
+.site-footer .footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  color: #7a857c;
+  font-size: 9px;
+}
+
+.site-footer .footer-links a:hover {
+  color: var(--clay);
+}
+
+@media (max-width: 620px) {
+  .hero .hero-title {
+    font-size: clamp(44px, 12vw, 52px);
+  }
+
+  .booking-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .booking-form {
+    min-width: 0;
+  }
+
+  .header-contact-details {
+    width: calc(100% - 36px);
+    margin-bottom: 10px;
+    padding: 7px 0 0 45px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 10px;
+    font-size: 8px;
+  }
+
+  .header-contact-details .contact-person,
+  .footer-contact-details .contact-person {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer {
+    width: calc(100% - 36px);
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 16px;
+    padding: 22px 0 26px;
+  }
+
+  .footer-contact-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    font-size: 9px;
+  }
+
+  .site-footer .footer-links {
+    justify-content: flex-start;
+    gap: 10px 16px;
+  }
+}
