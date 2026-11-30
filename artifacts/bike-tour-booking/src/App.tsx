@@ -543,9 +543,9 @@ function Home() {
               <span className="eyebrow-line" /> AVENTURA LOCAL · CUSCO, PERÚ
             </div>
             <h1>
-              El Valle Sagrado,
+              Descubre la libertad del
               <br />
-              <em>a tu propio ritmo.</em>
+              <em>Valle Sagrado de Los inkas…</em>
             </h1>
             <p className="hero-lede">
               Menos mapas. Más momentos que no salen en la guía.
