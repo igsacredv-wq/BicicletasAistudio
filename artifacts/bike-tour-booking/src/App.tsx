@@ -20,9 +20,11 @@ import {
   Compass,
   Heart,
   MapPin,
+  Mail,
   Maximize2,
   Menu,
   Mountain,
+  Phone,
   Play,
   ShieldCheck,
   Star,
@@ -39,6 +41,7 @@ import {
 import TourMap from '@/components/TourMap';
 
 const queryClient = new QueryClient();
+const BOOKING_EMAIL = 'igarthostel@gmail.com';
 
 export interface Waypoint {
   name: string;
@@ -341,7 +344,7 @@ function Home() {
   const [guestPhone, setGuestPhone] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
   const [saved, setSaved] = useState<string[]>([]);
-  const [bookingDone, setBookingDone] = useState(false);
+  const [emailDraftPrepared, setEmailDraftPrepared] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchDestination, setSearchDestination] = useState('');
   const [searched, setSearched] = useState(false);
@@ -417,13 +420,34 @@ function Home() {
 
   const handleSelectTourForBooking = (tourId: string) => {
     setSelectedTourId(tourId);
-    setBookingDone(false);
+    setEmailDraftPrepared(false);
     document.getElementById('reservar')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleBookingSubmit = (event: React.FormEvent) => {
+  const handleBookingSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setBookingDone(true);
+
+    const reservationDate = new Date(`${date}T12:00:00`).toLocaleDateString('es-PE', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    const subject = `Solicitud de reserva — ${selectedTour.name}`;
+    const body = [
+      'Hola, Gabriel:',
+      '',
+      'Quiero solicitar esta reserva:',
+      `Experiencia: ${selectedTour.name}`,
+      `Fecha: ${reservationDate}`,
+      `Ciclistas: ${riders}`,
+      `Nombre: ${guestName}`,
+      `Teléfono: ${guestPhone}`,
+      `Correo: ${guestEmail}`,
+    ].join('\n');
+    const mailtoUrl = `mailto:${BOOKING_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    setEmailDraftPrepared(true);
+    window.location.href = mailtoUrl;
   };
 
   const resetSearch = () => {
@@ -646,7 +670,7 @@ function Home() {
             </span>
             <span>
               <strong>Reserva sencilla</strong>
-              <small>Pago seguro con Stripe y confirmación</small>
+              <small>Solicitud por correo y confirmación de disponibilidad</small>
             </span>
           </div>
         </div>
@@ -1140,13 +1164,13 @@ function Home() {
                 <em>en el camino.</em>
               </h2>
               <p>
-                Elige una ruta, cuéntanos quién viene y asegura tus plazas. Tu
-                pago se procesa de forma segura con Stripe.
+                Elige una ruta, cuéntanos quién viene y envía tu solicitud por correo.
+                Gabriel te responderá para confirmar la disponibilidad de la ruta.
               </p>
 
               <div className="booking-inclusions">
                 <span>
-                  <Check size={14} /> Confirmación inmediata con itinerario
+                  <Check size={14} /> Respuesta por correo para coordinar tu salida
                 </span>
                 <span>
                   <Check size={14} /> Cancelación flexible (hasta 48h antes)
@@ -1159,38 +1183,32 @@ function Home() {
                 </span>
               </div>
 
-              <div className="booking-smallprint">
-                <ShieldCheck size={22} />
-                <span>
-                  Pago protegido por Stripe
-                  <small>Precios en USD · Sin cargos sorpresa</small>
-                </span>
-              </div>
+                <div className="booking-smallprint">
+                  <Mail size={22} />
+                  <span>
+                    Solicitud por correo
+                    <small>El envío se confirma desde tu aplicación de correo</small>
+                  </span>
+                </div>
             </div>
 
             <div className="booking-form reveal-slide-right delay-1">
-              {bookingDone ? (
+              {emailDraftPrepared ? (
                 <div className="booking-success">
                   <div className="success-mark">
                     <Check size={26} />
                   </div>
-                  <span className="eyebrow">¡PLAZA CONFIRMADA!</span>
+                  <span className="eyebrow">CORREO PREPARADO</span>
                   <h2 style={{ fontSize: '32px' }}>
-                    Tu aventura andina
+                    Tu solicitud está
                     <br />
-                    <em>está lista.</em>
+                    <em>lista para enviar.</em>
                   </h2>
                   <p>
-                    Hemos registrado tu reserva para <strong>{selectedTour.name}</strong>{' '}
-                    el día{' '}
-                    <strong>
-                      {new Date(`${date}T00:00:00`).toLocaleDateString('es-PE', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
-                    </strong>{' '}
-                    para <strong>{riders} {riders === 1 ? 'viajero' : 'viajeros'}</strong>.
+                    Se preparó un correo con los datos de tu reserva. Confirma el envío
+                    desde tu aplicación de correo para que llegue a{' '}
+                    <strong>{BOOKING_EMAIL}</strong>. La reserva quedará pendiente hasta
+                    que Gabriel confirme la disponibilidad.
                   </p>
                   <div
                     style={{
@@ -1203,14 +1221,20 @@ function Home() {
                     }}
                   >
                     <div>
-                      <strong>Referencia:</strong> ASR-
-                      {Math.random().toString(36).substring(2, 8).toUpperCase()}
+                      <strong>Experiencia:</strong> {selectedTour.name}
                     </div>
                     <div>
-                      <strong>Total:</strong> ${selectedTour.priceUSD * riders} USD
+                      <strong>Fecha:</strong>{' '}
+                      {date ? new Date(`${date}T12:00:00`).toLocaleDateString('es-PE') : 'Por definir'}
+                    </div>
+                    <div>
+                      <strong>Ciclistas:</strong> {riders}
                     </div>
                     <div>
                       <strong>Titular:</strong> {guestName || 'Viajero'}
+                    </div>
+                    <div>
+                      <strong>Teléfono:</strong> {guestPhone || 'Por indicar'}
                     </div>
                     <div>
                       <strong>Email:</strong> {guestEmail || 'tu@correo.com'}
@@ -1219,14 +1243,9 @@ function Home() {
                   <button
                     className="button button-green"
                     style={{ width: '100%' }}
-                    onClick={() => {
-                      setBookingDone(false);
-                      setGuestName('');
-                      setGuestPhone('');
-                      setGuestEmail('');
-                    }}
+                    onClick={() => setEmailDraftPrepared(false)}
                   >
-                    Hacer otra reserva <ArrowRight size={15} />
+                    Editar solicitud <ArrowRight size={15} />
                   </button>
                 </div>
               ) : (
@@ -1247,7 +1266,7 @@ function Home() {
                   >
                     {TOURS.map((t) => (
                       <option key={t.id} value={t.id}>
-                        {t.name} · ${t.priceUSD} USD / persona ({t.difficulty})
+                        {t.name} · {t.difficulty}
                       </option>
                     ))}
                   </select>
@@ -1332,23 +1351,12 @@ function Home() {
                     required
                   />
 
-                  <div className="booking-total">
-                    <span>
-                      Total estimado{' '}
-                      <small>
-                        {riders} {riders === 1 ? 'persona' : 'personas'}
-                      </small>
-                    </span>
-                    <strong>${selectedTour.priceUSD * riders} USD</strong>
-                  </div>
-
                   <button className="button button-green booking-submit" type="submit">
-                    Continuar al pago seguro <ArrowRight size={15} />
+                    Enviar solicitud por correo <Mail size={15} />
                   </button>
 
-                  <p className="checkout-note">
-                    <ShieldCheck size={13} /> Tus datos están protegidos. Nunca
-                    almacenamos datos de tarjeta.
+                  <p className="booking-email-note">
+                    <Mail size={13} /> Se abrirá tu correo con los datos de la reserva. Pulsa Enviar allí para que llegue a {BOOKING_EMAIL}.
                   </p>
                 </form>
               )}
@@ -1502,11 +1510,10 @@ function Home() {
 
             <details>
               <summary>
-                ¿A qué moneda están publicados los precios? <span>+</span>
+                ¿Cómo solicito una reserva? <span>+</span>
               </summary>
               <p>
-                Los precios están publicados en dólares estadounidenses (USD).
-                El pago se procesa de forma segura con Stripe.
+                Completa el tour, la fecha, la cantidad de ciclistas y tus datos. Se abrirá un correo dirigido a {BOOKING_EMAIL}; pulsa Enviar allí y Gabriel confirmará la disponibilidad.
               </p>
             </details>
           </div>
@@ -1524,15 +1531,26 @@ function Home() {
 
       {/* Footer matching target page */}
       <footer className="footer site-footer">
-        <a className="brand footer-brand" href="#inicio">
-          <span className="brand-mark">
-            <Bike size={20} />
-          </span>
-          <span>
-            andes<span className="brand-light">sobre ruedas</span>
-            <i>.</i>
-          </span>
-        </a>
+        <div className="footer-brand-group">
+          <a className="brand footer-brand" href="#inicio">
+            <span className="brand-mark">
+              <Bike size={20} />
+            </span>
+            <span>
+              andes<span className="brand-light">sobre ruedas</span>
+              <i>.</i>
+            </span>
+          </a>
+          <address className="footer-contact">
+            <strong>Gabriel Salazar</strong>
+            <a href="mailto:ig.sacred.v@gmail.com">
+              <Mail size={12} aria-hidden="true" /> ig.sacred.v@gmail.com
+            </a>
+            <a href="tel:+51992009619">
+              <Phone size={12} aria-hidden="true" /> +51 992 009 619
+            </a>
+          </address>
+        </div>
         <span>Hecho con cariño en el Valle Sagrado, Perú.</span>
         <div>
           <a href="#experiencias">Experiencias</a>
